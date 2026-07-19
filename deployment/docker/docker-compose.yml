@@ -1,0 +1,21 @@
+version: "3.9"
+services:
+  # The pipeline container: validates data, trains, and scores.
+  pipeline:
+    build:
+      context: ../../
+      dockerfile: deployment/docker/Dockerfile
+    volumes:
+      - ../../artifacts:/app/artifacts          # persist plots + model_comparison.csv
+      - ../../data:/app/data                    # persist inputs + scored output
+    depends_on:
+      - mlflow
+
+  # The MLflow tracking server + UI (browse runs at http://localhost:5000).
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.14.1
+    ports:
+      - "5000:5000"
+    command: mlflow server --host 0.0.0.0 --backend-store-uri sqlite:///mlflow.db
+    volumes:
+      - ./mlflow-data:/mlflow

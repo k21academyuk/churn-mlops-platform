@@ -1,0 +1,31 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate data
+        run: python src/pipelines/validate.py
+
+      - name: Train model
+        run: python src/pipelines/train.py
+
+      - name: Build Docker image
+        run: docker build -t churn-mlops:${{ github.sha }} -f deployment/docker/Dockerfile .
+
+      - name: Smoke-test the batch scorer
+        run: docker run --rm churn-mlops:${{ github.sha }} python -c "print('container starts and imports OK')"

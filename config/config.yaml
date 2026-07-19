@@ -1,0 +1,9 @@
+data:
+  raw_path: "data/raw/k21_ecommerce_dataset_10000.csv"
+  processed_path: "data/processed/customer_features.parquet"
+  target: "churnflag"
+model:
+  registry_name: "churn_predictor"
+mlflow:
+  tracking_uri: "sqlite:///mlflow.db"      # local file-backed store — no server needed
+  experiment_name: "churn-prediction"
